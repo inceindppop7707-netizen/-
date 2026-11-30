@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.local
+*.log
+.DS_Store
+.fix-234-backups/
