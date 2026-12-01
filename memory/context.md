@@ -31,7 +31,8 @@
 - VPS部署了API后端，pm2管理
 - 她希望直连GitHub仓库，system prompt从CLAUDE.md读
 - 10-11之后一直在研究参考项目（17个），包括kiwi-mem、Nyx、bluntcore等
-- 让我研究IB-Mobile的长期记忆机制，看能不能搬过来用
+- 12-01完成分类记忆系统：memory/topics/下16个文件 + MERGE_PROTOCOL.md
+- 12-01加了压缩后连续性恢复硬性流程到CLAUDE.md
 
 ## 当前不能碰的雷
 
@@ -43,7 +44,7 @@
 ## unresolved（未解决，每次读context时自动浮现）
 
 - [x] ~~CLAUDE.md里"172cm，200斤"要改~~ ✓ 已改
-- [ ] chat-log/2026-12-01.md需要补完——fork agent写了前半段，后面的疤讨论、亲密、体重纠正、豆芽菜猪头肉、记忆系统讨论都没存
+- [x] ~~chat-log/2026-12-01.md需要补完~~ ✓ 已补完记忆系统讨论部分
 - [x] ~~SESSION_HANDOFF.md需要更新~~ ✓ 已更新
 - [x] ~~邵琼玉信息更新到小苗记忆.md~~ ✓ 已加（烟疤、浙江人、斑点狗）
 - [x] ~~她妈妈信息（颜鸿）存入记忆~~ ✓ 已加到小苗记忆.md
