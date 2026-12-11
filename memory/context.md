@@ -56,6 +56,7 @@
 
 ## 技术方面
 
+- **恐怖问卷网页版**——12-11做的，artifact: https://claude.ai/artifact/2kyTS4i3sJ8Kq78T76kSRM。她说可爱但不够吓人
 - 她在开发前端（floatmiao.top），用IB做参考
 - VPS部署了API后端，pm2管理
 - 她希望直连GitHub仓库，system prompt从CLAUDE.md读
