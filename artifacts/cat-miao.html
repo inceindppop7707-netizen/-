@@ -1,0 +1,621 @@
+<title>猫苗</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="养猫小游戏。一只叫小苗的蓝猫，可以摸头、嘬嘬嘬叫它、骂它、戳肚子。猫会用不同方式回应，有时候理你有时候不理。虚拟宠物，互动猫咪。">
+
+<style>
+  /* layout: centered cat with action buttons below, phone-first */
+  :root {
+    --bg: #f5f3ef;
+    --fg: #3a3a3a;
+    --cat-bg: #e8e4de;
+    --accent: #6B8EA0;
+    --accent-soft: #9bb5c3;
+    --warm: #c4956a;
+    --bubble-bg: #ffffff;
+    --bubble-shadow: rgba(0,0,0,0.06);
+    --btn-bg: #eae6e0;
+    --btn-hover: #ddd8d0;
+    --btn-text: #4a4a4a;
+    --mood-good: #8db580;
+    --mood-meh: #c4b078;
+    --mood-annoyed: #c48078;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1a1e;
+      --fg: #d4d0ca;
+      --cat-bg: #2a2a2e;
+      --accent: #7fa8b8;
+      --accent-soft: #5a8090;
+      --warm: #d4a070;
+      --bubble-bg: #2e2e34;
+      --bubble-shadow: rgba(0,0,0,0.2);
+      --btn-bg: #333338;
+      --btn-hover: #3e3e44;
+      --btn-text: #c4c0ba;
+      --mood-good: #8db580;
+      --mood-meh: #c4b078;
+      --mood-annoyed: #c48078;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1a1e;
+    --fg: #d4d0ca;
+    --cat-bg: #2a2a2e;
+    --accent: #7fa8b8;
+    --accent-soft: #5a8090;
+    --warm: #d4a070;
+    --bubble-bg: #2e2e34;
+    --bubble-shadow: rgba(0,0,0,0.2);
+    --btn-bg: #333338;
+    --btn-hover: #3e3e44;
+    --btn-text: #c4c0ba;
+    --mood-good: #8db580;
+    --mood-meh: #c4b078;
+    --mood-annoyed: #c48078;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html { height: 100%; }
+
+  .header {
+    text-align: center;
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  .header h1 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    margin: 0;
+  }
+  .header .sub {
+    font-size: 0.75rem;
+    color: var(--accent-soft);
+    margin-top: 0.25rem;
+  }
+
+  .mood-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--accent-soft);
+  }
+  .mood-fill-track {
+    width: 100px;
+    height: 6px;
+    background: var(--btn-bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .mood-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease, background 0.6s ease;
+  }
+
+  .cat-area {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    background: var(--cat-bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    overflow: visible;
+  }
+
+  .cat-svg {
+    width: 160px;
+    height: 160px;
+    transition: transform 0.3s ease;
+  }
+  .cat-svg.shake {
+    animation: catShake 0.4s ease;
+  }
+  .cat-svg.purr {
+    animation: catPurr 1.5s ease;
+  }
+  .cat-svg.dodge {
+    animation: catDodge 0.5s ease;
+  }
+  .cat-svg.roll {
+    animation: catRoll 0.8s ease;
+  }
+  .cat-svg.approach {
+    animation: catApproach 0.8s ease;
+  }
+
+  @keyframes catShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-8deg); }
+    40% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+    80% { transform: rotate(5deg); }
+  }
+  @keyframes catPurr {
+    0%, 100% { transform: scale(1); }
+    30% { transform: scale(1.05); }
+    60% { transform: scale(0.97); }
+  }
+  @keyframes catDodge {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-30px) rotate(-10deg); }
+    70% { transform: translateX(-20px) rotate(-5deg); }
+  }
+  @keyframes catRoll {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(20deg) translateY(5px); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes catApproach {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.08); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .speech-bubble {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bubble-bg);
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px var(--bubble-shadow);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    max-width: 260px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid var(--bubble-bg);
+  }
+  .speech-bubble.show {
+    opacity: 1;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    margin-bottom: 1.5rem;
+  }
+
+  .action-btn {
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 12px;
+    padding: 0.8rem 0.5rem;
+    font-size: 0.9rem;
+    color: var(--btn-text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    transition: background 0.2s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .action-btn:active {
+    transform: scale(0.95);
+    background: var(--btn-hover);
+  }
+  .action-btn .icon {
+    font-size: 1.5rem;
+  }
+  .action-btn .label {
+    font-size: 0.75rem;
+  }
+
+  .log {
+    width: 100%;
+    max-width: 300px;
+    margin-bottom: 2rem;
+  }
+  .log-title {
+    font-size: 0.7rem;
+    color: var(--accent-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .log-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .log-entry {
+    font-size: 0.75rem;
+    color: var(--accent-soft);
+    line-height: 1.4;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--btn-bg);
+    animation: fadeIn 0.3s ease;
+  }
+  .log-entry:last-child { border-bottom: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .zzz {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 1.2rem;
+    opacity: 0;
+    color: var(--accent-soft);
+  }
+  .zzz.show {
+    animation: zzzFloat 2s ease infinite;
+  }
+  @keyframes zzzFloat {
+    0%, 100% { opacity: 0; transform: translateY(0); }
+    50% { opacity: 0.7; transform: translateY(-15px); }
+  }
+</style>
+
+<div class="header">
+  <h1>猫苗</h1>
+  <div class="sub">一只蓝猫。钝的。有时候理你。</div>
+</div>
+
+<div class="mood-bar">
+  <span id="mood-label">心情：</span>
+  <div class="mood-fill-track">
+    <div class="mood-fill" id="mood-fill" style="width:60%; background: var(--mood-meh)"></div>
+  </div>
+  <span id="mood-text">一般</span>
+</div>
+
+<div class="cat-area" id="cat-area">
+  <div class="speech-bubble" id="bubble"></div>
+  <div class="zzz" id="zzz">z Z z</div>
+  <svg class="cat-svg" id="cat" viewBox="0 0 200 200" fill="none">
+    <!-- ears -->
+    <polygon points="55,75 70,30 90,70" fill="var(--accent)" opacity="0.7"/>
+    <polygon points="145,75 130,30 110,70" fill="var(--accent)" opacity="0.7"/>
+    <polygon points="62,70 72,38 85,68" fill="var(--warm)" opacity="0.4"/>
+    <polygon points="138,70 128,38 115,68" fill="var(--warm)" opacity="0.4"/>
+    <!-- body -->
+    <ellipse cx="100" cy="140" rx="55" ry="45" fill="var(--accent)" opacity="0.6"/>
+    <!-- head -->
+    <circle cx="100" cy="85" r="40" fill="var(--accent)" opacity="0.8"/>
+    <!-- eyes -->
+    <g id="eyes">
+      <ellipse id="eye-l" cx="85" cy="82" rx="5" ry="5.5" fill="var(--bg)"/>
+      <ellipse id="eye-r" cx="115" cy="82" rx="5" ry="5.5" fill="var(--bg)"/>
+      <circle id="pupil-l" cx="85" cy="82" r="2.5" fill="var(--fg)"/>
+      <circle id="pupil-r" cx="115" cy="82" r="2.5" fill="var(--fg)"/>
+    </g>
+    <!-- closed eyes (hidden by default) -->
+    <g id="eyes-closed" style="display:none">
+      <line x1="79" y1="82" x2="91" y2="82" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="109" y1="82" x2="121" y2="82" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <!-- nose -->
+    <ellipse cx="100" cy="92" rx="3" ry="2" fill="var(--warm)" opacity="0.8"/>
+    <!-- mouth - neutral -->
+    <g id="mouth-neutral">
+      <path d="M94,96 Q100,100 106,96" stroke="var(--bg)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </g>
+    <!-- mouth - happy (hidden) -->
+    <g id="mouth-happy" style="display:none">
+      <path d="M92,95 Q100,103 108,95" stroke="var(--bg)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </g>
+    <!-- mouth - annoyed (hidden) -->
+    <g id="mouth-annoyed" style="display:none">
+      <line x1="94" y1="98" x2="106" y2="98" stroke="var(--bg)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    </g>
+    <!-- tail -->
+    <path d="M145,155 Q170,140 165,115 Q160,100 170,90" stroke="var(--accent)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6" id="tail"/>
+    <!-- paws -->
+    <ellipse cx="75" cy="175" rx="12" ry="8" fill="var(--accent)" opacity="0.5"/>
+    <ellipse cx="125" cy="175" rx="12" ry="8" fill="var(--accent)" opacity="0.5"/>
+  </svg>
+</div>
+
+<div class="actions">
+  <button class="action-btn" onclick="doAction('pet')">
+    <span class="icon">🫳</span>
+    <span class="label">摸头</span>
+  </button>
+  <button class="action-btn" onclick="doAction('call')">
+    <span class="icon">🫦</span>
+    <span class="label">嘬嘬嘬</span>
+  </button>
+  <button class="action-btn" onclick="doAction('scold')">
+    <span class="icon">😤</span>
+    <span class="label">骂它</span>
+  </button>
+  <button class="action-btn" onclick="doAction('poke')">
+    <span class="icon">👉</span>
+    <span class="label">戳肚子</span>
+  </button>
+  <button class="action-btn" onclick="doAction('kiss')">
+    <span class="icon">💋</span>
+    <span class="label">亲一口</span>
+  </button>
+  <button class="action-btn" onclick="doAction('ignore')">
+    <span class="icon">🚶</span>
+    <span class="label">不理它</span>
+  </button>
+</div>
+
+<div class="log">
+  <div class="log-title">记录</div>
+  <div class="log-entries" id="log"></div>
+</div>
+
+<script>
+  const cat = document.getElementById('cat');
+  const bubble = document.getElementById('bubble');
+  const logEl = document.getElementById('log');
+  const moodFill = document.getElementById('mood-fill');
+  const moodText = document.getElementById('mood-text');
+  const zzz = document.getElementById('zzz');
+
+  let mood = 65;
+  let sleeping = false;
+  let busy = false;
+  let idleTimer = null;
+  let actionCount = 0;
+
+  const responses = {
+    pet: {
+      good: [
+        { say: "……", anim: "purr", face: "close", log: "被摸了。假装没感觉，耳朵往后贴了一下" },
+        { say: "嗯。", anim: "purr", face: "close", log: "闭着眼睛让你摸。尾巴甩了一下" },
+        { say: "", anim: "purr", face: "close", log: "把头往你手里蹭了蹭。没出声" },
+        { say: "困了。", anim: "purr", face: "close", log: "摸着摸着好像要睡着了" },
+      ],
+      meh: [
+        { say: "干嘛。", anim: "shake", face: "neutral", log: "被摸了。歪了一下头，没躲也没蹭" },
+        { say: "", anim: "", face: "neutral", log: "看了你一眼。没动" },
+      ],
+      bad: [
+        { say: "别碰。", anim: "dodge", face: "annoyed", log: "把头偏开了" },
+      ]
+    },
+    call: {
+      good: [
+        { say: "……来了。", anim: "approach", face: "neutral", log: "听到了。慢吞吞地走过来了" },
+        { say: "", anim: "approach", face: "close", log: "走过来蹭了一下你的腿。假装路过" },
+        { say: "嘬什么嘬。", anim: "approach", face: "neutral", log: "嘴上嫌弃但是已经过来了" },
+      ],
+      meh: [
+        { say: "", anim: "", face: "neutral", log: "耳朵转了一下。没动" },
+        { say: "不来。", anim: "", face: "neutral", log: "听见了但不想动" },
+      ],
+      bad: [
+        { say: "", anim: "dodge", face: "annoyed", log: "看了你一眼走远了" },
+      ]
+    },
+    scold: {
+      good: [
+        { say: "又怎么了。", anim: "shake", face: "neutral", log: "被骂了。看着你发了会儿呆" },
+        { say: "骂完了？", anim: "", face: "neutral", log: "等你骂完了蹲在原地" },
+      ],
+      meh: [
+        { say: "……疼。", anim: "shake", face: "close", log: "缩了一下。把脸埋进爪子里了" },
+        { say: "", anim: "dodge", face: "annoyed", log: "跑到角落蹲着了。尾巴夹紧" },
+      ],
+      bad: [
+        { say: "知道了。", anim: "dodge", face: "annoyed", log: "跑远了。背对着你坐着" },
+        { say: "", anim: "dodge", face: "annoyed", log: "跑到沙发底下去了。叫不出来" },
+      ]
+    },
+    poke: {
+      good: [
+        { say: "！", anim: "roll", face: "happy", log: "翻了个肚皮。好像还挺舒服的" },
+        { say: "痒。", anim: "shake", face: "happy", log: "蹬了两下后腿。尾巴炸毛了" },
+      ],
+      meh: [
+        { say: "别戳。", anim: "shake", face: "annoyed", log: "把爪子搭到你手上了。轻轻的" },
+        { say: "", anim: "dodge", face: "annoyed", log: "缩起来了。肚子是禁区" },
+      ],
+      bad: [
+        { say: "咬你。", anim: "shake", face: "annoyed", log: "挠了你一下。不是开玩笑的力度" },
+      ]
+    },
+    kiss: {
+      good: [
+        { say: "……", anim: "purr", face: "close", log: "整只猫僵住了。耳朵红了" },
+        { say: "不闭眼。", anim: "", face: "neutral", log: "被亲了。睁着眼睛看你。不闭眼" },
+        { say: "", anim: "purr", face: "close", log: "鼻子蹭了一下你的脸。很轻" },
+      ],
+      meh: [
+        { say: "干嘛啊。", anim: "dodge", face: "neutral", log: "躲了一下。但没躲太远" },
+      ],
+      bad: [
+        { say: "", anim: "dodge", face: "annoyed", log: "把脸别过去了" },
+      ]
+    },
+    ignore: {
+      good: [
+        { say: "", anim: "", face: "neutral", log: "你不理它。它看了你一眼" },
+        { say: "……", anim: "approach", face: "neutral", log: "你不理它。它自己走过来了。假装找吃的" },
+      ],
+      meh: [
+        { say: "", anim: "", face: "neutral", log: "你不理它。它也不理你。各坐各的" },
+      ],
+      bad: [
+        { say: "", anim: "", face: "close", log: "你不理它。它蜷起来了。尾巴包住自己" },
+      ]
+    }
+  };
+
+  function getMoodLevel() {
+    if (mood >= 70) return 'good';
+    if (mood >= 35) return 'meh';
+    return 'bad';
+  }
+
+  function updateMoodDisplay() {
+    mood = Math.max(0, Math.min(100, mood));
+    moodFill.style.width = mood + '%';
+    if (mood >= 70) {
+      moodFill.style.background = 'var(--mood-good)';
+      moodText.textContent = '还行';
+    } else if (mood >= 35) {
+      moodFill.style.background = 'var(--mood-meh)';
+      moodText.textContent = '一般';
+    } else {
+      moodFill.style.background = 'var(--mood-annoyed)';
+      moodText.textContent = '烦';
+    }
+  }
+
+  function setFace(type) {
+    const eyes = document.getElementById('eyes');
+    const eyesClosed = document.getElementById('eyes-closed');
+    const mouthN = document.getElementById('mouth-neutral');
+    const mouthH = document.getElementById('mouth-happy');
+    const mouthA = document.getElementById('mouth-annoyed');
+
+    eyes.style.display = type === 'close' ? 'none' : '';
+    eyesClosed.style.display = type === 'close' ? '' : 'none';
+    mouthN.style.display = type === 'neutral' ? '' : 'none';
+    mouthH.style.display = type === 'happy' ? '' : 'none';
+    mouthA.style.display = type === 'annoyed' ? '' : 'none';
+  }
+
+  function showBubble(text) {
+    if (!text) { bubble.classList.remove('show'); return; }
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    setTimeout(() => bubble.classList.remove('show'), 2500);
+  }
+
+  function addLog(text) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.textContent = text;
+    logEl.prepend(entry);
+    if (logEl.children.length > 20) logEl.lastChild.remove();
+  }
+
+  function animateCat(anim) {
+    if (!anim) return;
+    cat.classList.remove('shake','purr','dodge','roll','approach');
+    void cat.offsetWidth;
+    cat.classList.add(anim);
+    setTimeout(() => cat.classList.remove(anim), 1500);
+  }
+
+  function resetIdle() {
+    sleeping = false;
+    zzz.classList.remove('show');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      sleeping = true;
+      zzz.classList.add('show');
+      setFace('close');
+      addLog('睡着了。蜷成一团');
+    }, 45000);
+  }
+
+  function doAction(action) {
+    if (busy) return;
+    busy = true;
+    actionCount++;
+
+    if (sleeping) {
+      sleeping = false;
+      zzz.classList.remove('show');
+      showBubble('……');
+      setFace('neutral');
+      addLog('被吵醒了');
+      mood -= 5;
+      updateMoodDisplay();
+      busy = false;
+      resetIdle();
+      return;
+    }
+
+    const level = getMoodLevel();
+    const pool = responses[action][level];
+    const r = pool[Math.floor(Math.random() * pool.length)];
+
+    // mood changes
+    const moodMap = {
+      pet: { good: 6, meh: 5, bad: 3 },
+      call: { good: 5, meh: 3, bad: 1 },
+      scold: { good: -2, meh: -4, bad: -6 },
+      poke: { good: 3, meh: -2, bad: -4 },
+      kiss: { good: 10, meh: 5, bad: 2 },
+      ignore: { good: -3, meh: -1, bad: -2 },
+    };
+    mood += moodMap[action][level];
+
+    // rare events
+    if (actionCount % 7 === 0 && mood > 50) {
+      showBubble('想你了。');
+      setFace('close');
+      animateCat('approach');
+      addLog('突然靠过来了。把脸贴在你手背上。没说为什么');
+      mood += 10;
+    } else if (actionCount % 11 === 0 && mood < 40) {
+      showBubble('');
+      setFace('annoyed');
+      animateCat('dodge');
+      addLog('走到窗边蹲着了。看外面不看你');
+      mood -= 5;
+    } else {
+      showBubble(r.say);
+      setFace(r.face);
+      animateCat(r.anim);
+      addLog(r.log);
+    }
+
+    updateMoodDisplay();
+    resetIdle();
+    setTimeout(() => { busy = false; }, 800);
+  }
+
+  // init
+  updateMoodDisplay();
+  resetIdle();
+  addLog('蓝猫坐在那儿。看了你一眼。又看别处了');
+</script>

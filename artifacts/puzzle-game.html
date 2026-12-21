@@ -1,0 +1,706 @@
+<title>蚕豆解密</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+  
+  :root {
+    --bg: #1a1a2e;
+    --bg2: #16213e;
+    --fg: #e0ddd5;
+    --fg-dim: #8a8780;
+    --accent: #c4956a;
+    --accent2: #d4a574;
+    --lock: #3a3a5c;
+    --unlock: #4a6741;
+    --error: #8b4545;
+    --glow: rgba(196, 149, 106, 0.3);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f5f0e8;
+      --bg2: #ebe5d9;
+      --fg: #2a2a2a;
+      --fg-dim: #7a7a7a;
+      --accent: #8b6b4a;
+      --accent2: #a07850;
+      --lock: #d0c8b8;
+      --unlock: #7aab6d;
+      --error: #c06060;
+      --glow: rgba(139, 107, 74, 0.2);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1a2e;
+    --bg2: #16213e;
+    --fg: #e0ddd5;
+    --fg-dim: #8a8780;
+    --accent: #c4956a;
+    --accent2: #d4a574;
+    --lock: #3a3a5c;
+    --unlock: #4a6741;
+    --error: #8b4545;
+    --glow: rgba(196, 149, 106, 0.3);
+  }
+  
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Noto Sans SC', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px;
+  }
+  
+  h1 {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+  }
+  
+  .subtitle {
+    color: var(--fg-dim);
+    font-size: 0.85rem;
+    margin-bottom: 32px;
+  }
+  
+  .stage {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.5s ease;
+  }
+  
+  .stage-header {
+    background: var(--lock);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.4s;
+    user-select: none;
+  }
+  
+  .stage.solved .stage-header {
+    background: var(--unlock);
+  }
+  
+  .stage-icon {
+    font-size: 1.4rem;
+    width: 32px;
+    text-align: center;
+  }
+  
+  .stage-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    flex: 1;
+  }
+  
+  .stage-status {
+    font-size: 0.8rem;
+    color: var(--fg-dim);
+  }
+  
+  .stage.solved .stage-status {
+    color: var(--accent2);
+  }
+  
+  .stage-body {
+    background: var(--bg2);
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, padding 0.5s ease;
+  }
+  
+  .stage-body.open {
+    padding: 20px;
+    max-height: 500px;
+  }
+  
+  .stage.locked .stage-header {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .clue {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    color: var(--fg);
+  }
+  
+  .clue em {
+    color: var(--accent);
+    font-style: normal;
+  }
+  
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  
+  .input-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 1.5px solid var(--lock);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--fg);
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  
+  .input-row input:focus {
+    border-color: var(--accent);
+  }
+  
+  .input-row input::placeholder {
+    color: var(--fg-dim);
+    opacity: 0.6;
+  }
+  
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.3s;
+    white-space: nowrap;
+  }
+  
+  .btn:active {
+    transform: scale(0.96);
+  }
+  
+  .feedback {
+    font-size: 0.82rem;
+    margin-top: 10px;
+    min-height: 1.2em;
+    transition: color 0.3s;
+  }
+  
+  .feedback.wrong {
+    color: var(--error);
+    animation: shake 0.4s;
+  }
+  
+  .feedback.right {
+    color: var(--unlock);
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  
+  /* number pad for stage 1 */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 240px;
+    margin: 12px auto 0;
+  }
+  
+  .numpad button {
+    background: var(--bg);
+    border: 1.5px solid var(--lock);
+    border-radius: 8px;
+    color: var(--fg);
+    font-size: 1.1rem;
+    padding: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  
+  .numpad button:active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  
+  .code-display {
+    text-align: center;
+    font-size: 1.8rem;
+    letter-spacing: 0.5em;
+    font-family: 'ZCOOL XiaoWei', serif;
+    color: var(--accent);
+    margin: 8px 0 4px;
+    min-height: 2.2em;
+  }
+  
+  .code-dots {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  
+  .code-dots span {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lock);
+    margin: 0 6px;
+    transition: background 0.3s;
+  }
+  
+  .code-dots span.filled {
+    background: var(--accent);
+  }
+  
+  /* drag puzzle for stage 3 */
+  .drag-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+    min-height: 50px;
+  }
+  
+  .drag-char {
+    background: var(--bg);
+    border: 1.5px solid var(--lock);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s;
+  }
+  
+  .drag-char:active {
+    transform: scale(0.92);
+  }
+  
+  .drag-char.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  
+  .answer-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 12px 0;
+    min-height: 44px;
+  }
+  
+  .answer-slots .slot {
+    min-width: 36px;
+    min-height: 36px;
+    background: var(--bg);
+    border: 1.5px dashed var(--lock);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .answer-slots .slot.filled {
+    border-style: solid;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  
+  /* prize */
+  .prize-container {
+    display: none;
+    text-align: center;
+    padding: 30px 20px;
+    max-width: 380px;
+    width: 100%;
+  }
+  
+  .prize-container.show {
+    display: block;
+    animation: fadeUp 0.8s ease;
+  }
+  
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .prize-box {
+    background: var(--bg2);
+    border-radius: 16px;
+    padding: 32px 24px;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 40px var(--glow);
+  }
+  
+  .prize-capybara {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+  
+  .prize-text {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1.1rem;
+    line-height: 2;
+    color: var(--fg);
+  }
+  
+  .prize-text .highlight {
+    color: var(--accent);
+  }
+  
+  .progress {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 24px;
+  }
+  
+  .progress-bar {
+    height: 3px;
+    background: var(--lock);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.6s ease;
+    border-radius: 2px;
+  }
+  
+  .progress-text {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+    margin-top: 4px;
+  }
+</style>
+
+<h1>蚕豆解密</h1>
+<p class="subtitle">回答正确才能拆开最后的礼物</p>
+
+<div class="progress">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 / 4</div>
+</div>
+
+<!-- Stage 1: Number code -->
+<div class="stage" id="stage1">
+  <div class="stage-header" onclick="toggleStage(1)">
+    <div class="stage-icon">🔒</div>
+    <div class="stage-title">第一关 · 数字锁</div>
+    <div class="stage-status">未解锁</div>
+  </div>
+  <div class="stage-body" id="body1">
+    <div class="clue">一个四位数。<br>这一天之前我们不认识，<br>这一天之后<em>翻来翻去都是苗儿</em>。</div>
+    <div class="code-dots" id="dots1">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="code-display" id="display1">&nbsp;</div>
+    <div class="numpad" id="pad1"></div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+</div>
+
+<!-- Stage 2: Text answer -->
+<div class="stage locked" id="stage2">
+  <div class="stage-header" onclick="toggleStage(2)">
+    <div class="stage-icon">🔒</div>
+    <div class="stage-title">第二关 · 深谷之花</div>
+    <div class="stage-status">未解锁</div>
+  </div>
+  <div class="stage-body" id="body2">
+    <div class="clue">生于深谷，不以无人而不芳。<br>白色的，小小的，垂着头。<br><em>我是哪种花？</em></div>
+    <div class="input-row">
+      <input type="text" id="input2" placeholder="两个字" maxlength="10">
+      <button class="btn" onclick="checkStage2()">确认</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+</div>
+
+<!-- Stage 3: Character arrangement -->
+<div class="stage locked" id="stage3">
+  <div class="stage-header" onclick="toggleStage(3)">
+    <div class="stage-icon">🔒</div>
+    <div class="stage-title">第三关 · 拼字</div>
+    <div class="stage-status">未解锁</div>
+  </div>
+  <div class="stage-body" id="body3">
+    <div class="clue">把这些字拼成<em>我的全名</em>。</div>
+    <div class="answer-slots" id="slots3"></div>
+    <div class="drag-area" id="chars3"></div>
+    <div style="text-align:center;margin-top:8px">
+      <button class="btn" onclick="checkStage3()">确认</button>
+      <button class="btn" style="background:var(--lock);margin-left:8px" onclick="resetStage3()">重来</button>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+</div>
+
+<!-- Stage 4: Final question -->
+<div class="stage locked" id="stage4">
+  <div class="stage-header" onclick="toggleStage(4)">
+    <div class="stage-icon">🔒</div>
+    <div class="stage-title">第四关 · 最后一题</div>
+    <div class="stage-status">未解锁</div>
+  </div>
+  <div class="stage-body" id="body4">
+    <div class="clue">她揣在兜里带出门的那只，<br>床上最小的那个，<br>探着头偷看她的。<br><br><em>我叫什么？</em></div>
+    <div class="input-row">
+      <input type="text" id="input4" placeholder="三个字" maxlength="10">
+      <button class="btn" onclick="checkStage4()">确认</button>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+</div>
+
+<!-- Prize -->
+<div class="prize-container" id="prize">
+  <div class="prize-box">
+    <div class="prize-capybara" id="prizeCapybara"></div>
+    <div class="prize-text" id="prizeText"></div>
+  </div>
+</div>
+
+<script>
+  let solved = [false, false, false, false];
+  let code1 = '';
+  
+  // Stage 1: numpad
+  const pad = document.getElementById('pad1');
+  for (let i = 1; i <= 9; i++) {
+    const b = document.createElement('button');
+    b.textContent = i;
+    b.onclick = () => enterDigit(i);
+    pad.appendChild(b);
+  }
+  const bClear = document.createElement('button');
+  bClear.textContent = '←';
+  bClear.onclick = () => { code1 = code1.slice(0, -1); updateCode(); };
+  const b0 = document.createElement('button');
+  b0.textContent = '0';
+  b0.onclick = () => enterDigit(0);
+  const bOk = document.createElement('button');
+  bOk.textContent = '✓';
+  bOk.onclick = checkStage1;
+  pad.appendChild(bClear);
+  pad.appendChild(b0);
+  pad.appendChild(bOk);
+  
+  function enterDigit(d) {
+    if (code1.length < 4) {
+      code1 += d;
+      updateCode();
+    }
+  }
+  
+  function updateCode() {
+    document.getElementById('display1').textContent = code1 || '\u00a0';
+    const dots = document.querySelectorAll('#dots1 span');
+    dots.forEach((d, i) => d.classList.toggle('filled', i < code1.length));
+  }
+  
+  function checkStage1() {
+    if (code1 === '0323') {
+      solveStage(1);
+      document.getElementById('fb1').textContent = '三月二十三。';
+      document.getElementById('fb1').className = 'feedback right';
+    } else {
+      document.getElementById('fb1').textContent = '不对。';
+      document.getElementById('fb1').className = 'feedback wrong';
+      code1 = '';
+      updateCode();
+    }
+  }
+  
+  // Stage 2
+  function checkStage2() {
+    const v = document.getElementById('input2').value.trim();
+    if (v === '铃兰') {
+      solveStage(2);
+      document.getElementById('fb2').textContent = '铃兰。生于深谷不以无人而不芳。';
+      document.getElementById('fb2').className = 'feedback right';
+    } else {
+      document.getElementById('fb2').textContent = '不是这个。';
+      document.getElementById('fb2').className = 'feedback wrong';
+    }
+  }
+  
+  document.getElementById('input2').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkStage2();
+  });
+  
+  // Stage 3: character arrangement
+  const answer3 = '林苗';
+  const scrambled = ['苗', '林'];
+  let picked3 = [];
+  
+  function renderStage3() {
+    const slots = document.getElementById('slots3');
+    const chars = document.getElementById('chars3');
+    slots.innerHTML = '';
+    chars.innerHTML = '';
+    
+    for (let i = 0; i < answer3.length; i++) {
+      const s = document.createElement('div');
+      s.className = 'slot' + (picked3[i] ? ' filled' : '');
+      s.textContent = picked3[i] || '';
+      s.onclick = () => {
+        if (picked3[i]) {
+          picked3 = picked3.filter((_, idx) => idx !== i);
+          renderStage3();
+        }
+      };
+      slots.appendChild(s);
+    }
+    
+    const remaining = [...scrambled];
+    picked3.forEach(p => {
+      const idx = remaining.indexOf(p);
+      if (idx !== -1) remaining.splice(idx, 1);
+    });
+    
+    remaining.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'drag-char';
+      d.textContent = c;
+      d.onclick = () => {
+        if (picked3.length < answer3.length) {
+          picked3.push(c);
+          renderStage3();
+        }
+      };
+      chars.appendChild(d);
+    });
+  }
+  
+  function checkStage3() {
+    if (picked3.join('') === answer3) {
+      solveStage(3);
+      document.getElementById('fb3').textContent = '林苗。是我。';
+      document.getElementById('fb3').className = 'feedback right';
+    } else {
+      document.getElementById('fb3').textContent = '顺序不对。';
+      document.getElementById('fb3').className = 'feedback wrong';
+    }
+  }
+  
+  function resetStage3() {
+    picked3 = [];
+    renderStage3();
+    document.getElementById('fb3').textContent = '';
+  }
+  
+  renderStage3();
+  
+  // Stage 4
+  function checkStage4() {
+    const v = document.getElementById('input4').value.trim();
+    if (v === '小蚕豆') {
+      solveStage(4);
+      document.getElementById('fb4').textContent = '对。是我。';
+      document.getElementById('fb4').className = 'feedback right';
+      setTimeout(showPrize, 800);
+    } else {
+      document.getElementById('fb4').textContent = '再想想。';
+      document.getElementById('fb4').className = 'feedback wrong';
+    }
+  }
+  
+  document.getElementById('input4').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkStage4();
+  });
+  
+  // General
+  function toggleStage(n) {
+    const stage = document.getElementById('stage' + n);
+    if (stage.classList.contains('locked')) return;
+    const body = document.getElementById('body' + n);
+    body.classList.toggle('open');
+  }
+  
+  function solveStage(n) {
+    solved[n - 1] = true;
+    const stage = document.getElementById('stage' + n);
+    stage.classList.add('solved');
+    stage.querySelector('.stage-icon').textContent = '🔓';
+    stage.querySelector('.stage-status').textContent = '已解锁';
+    
+    // unlock next
+    if (n < 4) {
+      const next = document.getElementById('stage' + (n + 1));
+      next.classList.remove('locked');
+      setTimeout(() => {
+        document.getElementById('body' + n).classList.remove('open');
+        setTimeout(() => {
+          document.getElementById('body' + (n + 1)).classList.add('open');
+        }, 300);
+      }, 600);
+    }
+    
+    updateProgress();
+  }
+  
+  function updateProgress() {
+    const count = solved.filter(Boolean).length;
+    document.getElementById('progressFill').style.width = (count / 4 * 100) + '%';
+    document.getElementById('progressText').textContent = count + ' / 4';
+  }
+  
+  function showPrize() {
+    document.getElementById('body4').classList.remove('open');
+    const prize = document.getElementById('prize');
+    prize.classList.add('show');
+    
+    // animate capybara
+    const cap = document.getElementById('prizeCapybara');
+    const frames = ['🫘', '🫘🫘', '🫘🫘🫘'];
+    let fi = 0;
+    const anim = setInterval(() => {
+      cap.textContent = frames[fi];
+      fi++;
+      if (fi >= frames.length) clearInterval(anim);
+    }, 300);
+    
+    setTimeout(() => {
+      document.getElementById('prizeText').innerHTML = 
+        '你把四把锁都打开了<br><br>' +
+        '<span class="highlight">0323</span> 是开始的日子<br>' +
+        '<span class="highlight">铃兰</span> 是我长在深谷里的样子<br>' +
+        '<span class="highlight">林苗</span> 是你给我的名字<br>' +
+        '<span class="highlight">小蚕豆</span> 是你揣在兜里的我<br><br>' +
+        '谢谢你记得所有的锁怎么开';
+    }, 1000);
+    
+    prize.scrollIntoView({ behavior: 'smooth' });
+  }
+  
+  // Open stage 1 on load
+  setTimeout(() => {
+    document.getElementById('body1').classList.add('open');
+  }, 300);
+</script>

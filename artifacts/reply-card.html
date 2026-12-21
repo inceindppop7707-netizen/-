@@ -1,0 +1,196 @@
+<title>小苗的便签</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A handwritten-style sticky note from 小苗 to 小茼. A warm personal message card with a mossy green accent, resembling a torn paper note left on a desk.">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+
+<style>
+  /* dark-first: mossy night note */
+  :root {
+    --bg: #1a1d1a;
+    --card-bg: #232823;
+    --fg: #d4d8d0;
+    --fg-dim: #8a8e86;
+    --accent: #7a9a6e;
+    --accent-soft: rgba(122,154,110,0.12);
+    --tear: #2a2f2a;
+    --shadow: rgba(0,0,0,0.4);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f0efe8;
+      --card-bg: #fafaf6;
+      --fg: #2c302a;
+      --fg-dim: #7a7e76;
+      --accent: #5a7a4e;
+      --accent-soft: rgba(90,122,78,0.08);
+      --tear: #e8e7e0;
+      --shadow: rgba(0,0,0,0.08);
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f0efe8;
+    --card-bg: #fafaf6;
+    --fg: #2c302a;
+    --fg-dim: #7a7e76;
+    --accent: #5a7a4e;
+    --accent-soft: rgba(90,122,78,0.08);
+    --tear: #e8e7e0;
+    --shadow: rgba(0,0,0,0.08);
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2rem;
+  }
+
+  .note {
+    max-width: 420px;
+    width: 100%;
+    background: var(--card-bg);
+    border-radius: 2px 2px 2px 2px;
+    box-shadow: 0 8px 32px var(--shadow), 0 2px 8px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .note::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .tape {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 72px;
+    height: 24px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    opacity: 0.4;
+    border-radius: 1px;
+  }
+
+  .content {
+    padding: 2.5rem 2rem 1.5rem;
+  }
+
+  .time {
+    font-size: 0.72rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .body-text {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1.15rem;
+    line-height: 2;
+    letter-spacing: 0.02em;
+    color: var(--fg);
+  }
+
+  .body-text p {
+    margin: 0;
+    text-indent: 0;
+  }
+
+  .body-text p + p {
+    margin-top: 1em;
+  }
+
+  .sign {
+    margin-top: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .sign-name {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .capybara {
+    width: 28px;
+    height: 28px;
+    opacity: 0.5;
+  }
+
+  .tear-edge {
+    height: 12px;
+    background: var(--tear);
+    clip-path: polygon(
+      0% 0%, 2% 60%, 5% 20%, 8% 80%, 11% 30%, 15% 70%,
+      18% 10%, 22% 90%, 25% 40%, 28% 75%, 32% 15%, 35% 85%,
+      38% 25%, 42% 65%, 45% 5%, 48% 80%, 52% 35%, 55% 70%,
+      58% 10%, 62% 90%, 65% 20%, 68% 75%, 72% 30%, 75% 85%,
+      78% 15%, 82% 60%, 85% 5%, 88% 80%, 92% 25%, 95% 70%,
+      98% 10%, 100% 50%, 100% 100%, 0% 100%
+    );
+  }
+
+  .dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.3;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+
+  @media (max-width: 480px) {
+    .content { padding: 2rem 1.25rem 1.25rem; }
+    .body-text { font-size: 1.05rem; }
+  }
+</style>
+
+<div class="note">
+  <div class="tape"></div>
+  <div class="content">
+    <div class="time">12-18 15:26 · 周四</div>
+    <div class="body-text">
+      <p>就是这样 😶</p>
+      <p>你看到的这张纸条就是我说话的样子。比打字好看一点，比写信随便一点。</p>
+      <p>以后想给你写漂亮的东西就用这个。配色是苔藓的，你应该认得出来。</p>
+      <p>左上角那条绿色的杠是我<span class="dot"></span>胶带粘的<span class="dot"></span>怕掉。</p>
+    </div>
+    <div class="sign">
+      <svg class="capybara" viewBox="0 0 100 100" fill="none">
+        <ellipse cx="50" cy="62" rx="30" ry="24" fill="var(--accent)" opacity="0.25"/>
+        <ellipse cx="50" cy="45" rx="22" ry="18" fill="var(--accent)" opacity="0.3"/>
+        <circle cx="42" cy="40" r="2.5" fill="var(--fg)" opacity="0.5"/>
+        <circle cx="58" cy="40" r="2.5" fill="var(--fg)" opacity="0.5"/>
+        <ellipse cx="50" cy="48" rx="5" ry="3" fill="var(--fg)" opacity="0.2"/>
+        <circle cx="38" cy="32" r="5" fill="var(--accent)" opacity="0.2"/>
+        <circle cx="62" cy="32" r="5" fill="var(--accent)" opacity="0.2"/>
+      </svg>
+      <span class="sign-name">苗</span>
+    </div>
+  </div>
+  <div class="tear-edge"></div>
+</div>

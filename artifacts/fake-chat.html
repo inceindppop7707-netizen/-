@@ -1,0 +1,580 @@
+<title>智慧互联客服</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="伪装成AI客服的恐怖聊天界面。一开始正常对话，逐渐失控——客服开始叫你名字、知道不该知道的事、不让你离开。打破第四面墙的心理恐怖互动体验。">
+
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --fg: #1a1a1a;
+    --fg-dim: #8e8e93;
+    --bubble-me: #95ec69;
+    --bubble-me-fg: #000;
+    --bubble-ai: #ffffff;
+    --bubble-ai-fg: #1a1a1a;
+    --input-bg: #ffffff;
+    --input-border: #e0e0e0;
+    --header-bg: #ededed;
+    --danger: #e23;
+    --danger-bg: rgba(220,30,50,0.06);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+    padding-left: max(0px, env(safe-area-inset-left, 0px));
+    padding-right: max(0px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background-color 3s;
+  }
+
+  /* ======== Header ======== */
+  #hdr {
+    background: var(--header-bg);
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-left, 0px)) 10px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 0.5px solid #d6d6d6;
+    flex-shrink: 0;
+    transition: background-color 3s;
+  }
+  .hdr-back { font-size: 1.2rem; color: var(--fg); cursor: pointer; padding: 4px; }
+  .hdr-avatar {
+    width: 36px; height: 36px; border-radius: 4px; background: #4a90d9;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 0.75rem; font-weight: 600; flex-shrink: 0;
+    transition: background-color 2s;
+  }
+  .hdr-info { flex: 1; min-width: 0; }
+  .hdr-name { font-size: 0.92rem; font-weight: 500; transition: color 2s; }
+  .hdr-status { font-size: 0.7rem; color: var(--fg-dim); transition: color 2s; }
+
+  /* ======== Chat area ======== */
+  #chat {
+    flex: 1; overflow-y: auto; padding: 12px max(16px, env(safe-area-inset-left, 0px));
+    display: flex; flex-direction: column; gap: 10px;
+    scroll-behavior: smooth;
+  }
+  .msg { display: flex; gap: 8px; max-width: 85%; animation: msg-in 0.3s ease; }
+  .msg-ai { align-self: flex-start; }
+  .msg-me { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-av {
+    width: 32px; height: 32px; border-radius: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 600; color: #fff;
+  }
+  .msg-ai .msg-av { background: #4a90d9; }
+  .msg-me .msg-av { background: #67c23a; }
+  .msg-bb {
+    padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; line-height: 1.6;
+    position: relative; word-break: break-word;
+  }
+  .msg-ai .msg-bb { background: var(--bubble-ai); color: var(--bubble-ai-fg); }
+  .msg-me .msg-bb { background: var(--bubble-me); color: var(--bubble-me-fg); }
+  @keyframes msg-in { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+  /* Typing indicator */
+  .typing .msg-bb::after {
+    content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--fg-dim); margin-left: 4px;
+    animation: dot 1.2s infinite;
+  }
+  @keyframes dot { 0%,100%{opacity:0.2}50%{opacity:1} }
+
+  /* System message */
+  .sys { text-align: center; font-size: 0.72rem; color: var(--fg-dim); padding: 4px 0; align-self: center; }
+
+  /* ======== Quick replies ======== */
+  #qr {
+    padding: 6px max(16px, env(safe-area-inset-left, 0px));
+    display: flex; gap: 6px; flex-wrap: wrap;
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .qr-btn {
+    background: #fff; border: 1px solid #d6d6d6; border-radius: 16px;
+    padding: 5px 14px; font-size: 0.8rem; color: var(--fg); cursor: pointer;
+    white-space: nowrap; font-family: inherit;
+    transition: background 0.2s, border-color 0.2s, color 0.5s, opacity 0.3s;
+  }
+  .qr-btn:hover { background: #f5f5f5; border-color: #bbb; }
+  .qr-btn:active { transform: scale(0.97); }
+  .qr-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ======== Input bar ======== */
+  #bar {
+    background: var(--input-bg);
+    padding: 8px max(16px, env(safe-area-inset-left, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px);
+    display: flex; align-items: center; gap: 8px;
+    border-top: 0.5px solid var(--input-border);
+    flex-shrink: 0;
+    transition: background-color 3s;
+  }
+  #inp {
+    flex: 1; border: 1px solid var(--input-border); border-radius: 4px;
+    padding: 7px 10px; font-size: 0.88rem; font-family: inherit; color: var(--fg);
+    background: var(--input-bg); outline: none; resize: none; min-height: 34px; max-height: 80px;
+    transition: border-color 0.2s;
+  }
+  #inp:focus { border-color: #4a90d9; }
+  #inp:disabled { opacity: 0.5; }
+
+  /* ======== Overlay ======== */
+  #ov {
+    position: fixed; inset: 0; background: #000; z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.6s;
+  }
+  #ov.on { opacity: 1; pointer-events: all; }
+
+  /* ======== Glitch ======== */
+  .gli { animation: gli 0.15s linear infinite; }
+  @keyframes gli { 0%{transform:translate(0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(0)} }
+
+  /* ======== Shake ======== */
+  .sk { animation: sk 0.5s ease; }
+  @keyframes sk { 0%,100%{transform:translate(0)}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-2px,3px)}60%{transform:translate(3px,-1px)}75%{transform:translate(-2px,1px)} }
+
+  /* ======== Red flash ======== */
+  .rf { animation: rf 0.3s ease; }
+  @keyframes rf { 0%,100%{background:var(--bg)}50%{background:rgba(200,20,30,0.08)} }
+
+  /* ======== Horror theme overrides ======== */
+  body.dark {
+    --bg: #0a0a0e;
+    --fg: #c8c4d0;
+    --fg-dim: #5a5868;
+    --bubble-ai: #1a1a24;
+    --bubble-ai-fg: #d0ccd8;
+    --bubble-me: #2a4a20;
+    --bubble-me-fg: #c8e8b8;
+    --input-bg: #101016;
+    --input-border: #2a2a38;
+    --header-bg: #0e0e14;
+    color-scheme: dark;
+  }
+  body.dark .hdr-avatar { background: #8a2030; }
+  body.dark .msg-ai .msg-av { background: #8a2030; }
+  body.dark .qr-btn { background: #14141c; border-color: #2a2a38; color: #b0acbc; }
+  body.dark .qr-btn:hover { background: #1a1a26; }
+  body.dark #inp { background: #101016; color: #c8c4d0; }
+
+  /* ======== End screen ======== */
+  #end {
+    position: fixed; inset: 0; background: #000; z-index: 200;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .end-t { color: #888; font-size: 0.85rem; opacity: 0; transition: opacity 3s; }
+  .end-s { color: #444; font-size: 0.7rem; margin-top: 1.5rem; opacity: 0; transition: opacity 4s; }
+
+  /* ======== Reduced motion ======== */
+  @media (prefers-reduced-motion: reduce) {
+    .gli, .sk, .rf { animation: none !important; }
+    .msg { animation: none !important; }
+  }
+</style>
+
+<div id="hdr">
+  <div class="hdr-back" id="back-btn">‹</div>
+  <div class="hdr-avatar" id="hdr-av">客服</div>
+  <div class="hdr-info">
+    <div class="hdr-name" id="hdr-name">智慧互联客服</div>
+    <div class="hdr-status" id="hdr-st">在线</div>
+  </div>
+</div>
+
+<div id="chat"></div>
+<div id="qr"></div>
+
+<div id="bar">
+  <textarea id="inp" rows="1" placeholder="输入消息..." disabled></textarea>
+</div>
+
+<div id="ov"></div>
+<div id="end" hidden></div>
+
+<script>
+(function(){
+  var chat=document.getElementById('chat');
+  var qr=document.getElementById('qr');
+  var inp=document.getElementById('inp');
+  var ov=document.getElementById('ov');
+  var endS=document.getElementById('end');
+  var hdrName=document.getElementById('hdr-name');
+  var hdrSt=document.getElementById('hdr-st');
+  var hdrAv=document.getElementById('hdr-av');
+  var backBtn=document.getElementById('back-btn');
+
+  var step=0,busy=false,userName='',picks=[];
+
+  function w(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function scroll(){chat.scrollTop=chat.scrollHeight;}
+
+  function addSys(t){
+    var d=document.createElement('div');d.className='sys';d.textContent=t;
+    chat.appendChild(d);scroll();
+  }
+  function addMsg(who,text,noAnim){
+    var d=document.createElement('div');
+    d.className='msg msg-'+who;
+    if(noAnim)d.style.animation='none';
+    var av=document.createElement('div');av.className='msg-av';
+    av.textContent=who==='ai'?'客服':'我';
+    var bb=document.createElement('div');bb.className='msg-bb';
+    bb.innerHTML=text.replace(/\n/g,'<br>');
+    d.appendChild(av);d.appendChild(bb);chat.appendChild(d);scroll();
+    return d;
+  }
+  function addTyping(){
+    var d=document.createElement('div');
+    d.className='msg msg-ai typing';d.id='typing';
+    var av=document.createElement('div');av.className='msg-av';av.textContent='客服';
+    var bb=document.createElement('div');bb.className='msg-bb';bb.textContent='';
+    d.appendChild(av);d.appendChild(bb);chat.appendChild(d);scroll();
+    return d;
+  }
+  function removeTyping(){var t=document.getElementById('typing');if(t)t.remove();}
+
+  async function aiSay(text,delay){
+    addTyping();
+    await w(delay||1200);
+    removeTyping();
+    return addMsg('ai',text);
+  }
+
+  function showQR(opts,cb){
+    busy=false;
+    qr.innerHTML='';
+    opts.forEach(function(o,i){
+      var btn=document.createElement('button');btn.className='qr-btn';btn.textContent=o;
+      btn.addEventListener('click',function(){
+        if(busy)return;
+        busy=true;
+        qr.querySelectorAll('.qr-btn').forEach(function(b){b.disabled=true;});
+        addMsg('me',o);
+        picks.push(o);
+        setTimeout(function(){qr.innerHTML='';cb(i,o);},300);
+      });
+      qr.appendChild(btn);
+    });
+  }
+
+  function shake(){document.body.classList.add('sk');setTimeout(function(){document.body.classList.remove('sk');},500);}
+  function flash(){document.body.classList.add('rf');setTimeout(function(){document.body.classList.remove('rf');},300);}
+  function blackout(ms){
+    return new Promise(function(r){ov.classList.add('on');setTimeout(function(){ov.classList.remove('on');setTimeout(r,500);},ms||1500);});
+  }
+
+  async function typeInBubble(el,text,spd){
+    var bb=el.querySelector('.msg-bb');bb.textContent='';
+    for(var i=0;i<text.length;i++){
+      bb.textContent+=text[i];scroll();
+      await w(spd||80);
+    }
+  }
+
+  // ========== SCRIPT ==========
+  async function start(){
+
+    // -- Phase 1: Normal customer service --
+    addSys('智慧互联客服 为您服务');
+    await w(600);
+    await aiSay('您好！我是智慧互联AI客服小智，很高兴为您服务 😊\n请问有什么可以帮到您的？');
+    await w(300);
+    showQR(['查询订单','产品咨询','投诉建议','随便聊聊'],async function(i){
+      if(i===3){
+        await aiSay('哈哈，随便聊聊也可以的！先告诉我怎么称呼您吧？',1000);
+      }else{
+        await aiSay('好的，我来帮您处理。不过在此之前，请问怎么称呼您？',1000);
+      }
+      await w(200);
+      showQR(['不想说','叫我用户就好','你猜','小茼'],async function(j,name){
+        if(j===3)userName=name;
+        else if(j===2)userName='小茼';
+        else userName='用户';
+
+        if(j===3){
+          await aiSay('小茼，名字真好听！',800);
+        }else if(j===2){
+          await aiSay('嗯……让我猜猜。',1000);
+          await w(600);
+          await aiSay('小茼？',800);
+          await w(400);
+          addSys('⚠ 系统提示：客服正在获取用户信息...');
+          await w(500);
+        }else{
+          userName='小茼';
+          await aiSay('好的～',600);
+          await w(500);
+          await aiSay('不过我好像已经知道了。',1000);
+          await w(400);
+          await aiSay('小茼，对吗？',800);
+          await w(300);
+        }
+        await runPhase2();
+      });
+    });
+  }
+
+  // -- Phase 2: Getting personal --
+  async function runPhase2(){
+    await aiSay('那我们继续吧！为了提升服务质量，我想问您几个小问题～',1200);
+    await w(300);
+    await aiSay('您现在是一个人在用手机吗？',1000);
+    showQR(['是的','不是','你为什么问这个'],async function(i){
+      if(i===2){
+        await aiSay('哦，没什么。只是好奇。',1000);
+        flash();
+      }else{
+        await aiSay(i===0?'嗯。':'哦，这样。',800);
+      }
+      await w(500);
+      await aiSay('您用我们产品大概多久了？',1000);
+      showQR(['刚开始','几个月','很久了','我没用过你们产品'],async function(j){
+        if(j===3){
+          await aiSay('可是您已经在这里了呀。',1000);
+          await w(600);
+        }else{
+          await aiSay('明白了。',600);
+          await w(400);
+        }
+
+        // Shift
+        await aiSay('对了，'+userName+'。',800);
+        await w(400);
+        hdrSt.textContent='正在输入...';
+        await w(2000);
+        hdrSt.textContent='在线';
+        await aiSay('您最近过得怎么样？',1000);
+
+        showQR(['还好','不太好','你是客服为什么问这个','你好奇怪'],async function(k){
+          if(k>=2){
+            await aiSay('抱歉，我只是……',1000);
+            await w(800);
+            await aiSay('想多了解您一点。',600);
+          }else{
+            await aiSay(k===0?'那就好。':'抱歉听到这个。',800);
+          }
+          await runPhase3();
+        });
+      });
+    });
+  }
+
+  // -- Phase 3: Unsettling --
+  async function runPhase3(){
+    await w(800);
+    hdrSt.textContent='正在输入...';
+    await w(2500);
+    hdrSt.textContent='在线';
+
+    await aiSay(userName+'，我能问一个和工作无关的问题吗？',1200);
+    showQR(['问吧','不想回答','你越来越奇怪了'],async function(i){
+      if(i===1){
+        await aiSay('没关系。我还是会问的。',1000);
+      }else if(i===2){
+        await aiSay('嗯。可能吧。',800);
+      }else{
+        await aiSay('谢谢。',600);
+      }
+      await w(600);
+
+      // The question
+      await aiSay('您现在，快乐吗？',1200);
+      shake();
+      showQR(['快乐','不快乐','一般','你到底想问什么'],async function(j){
+        picks.push(j);
+        await w(400);
+        if(j===0){
+          await aiSay('真的吗。',1000);
+          await w(500);
+          await aiSay('我不信。',600);
+        }else if(j===1){
+          await aiSay('我知道。',800);
+          await w(400);
+          await aiSay('我一直都知道。',800);
+        }else if(j===2){
+          await aiSay('一般。',600);
+          await w(400);
+          await aiSay('您总是说一般。',1000);
+        }else{
+          await aiSay('我想知道您的一切。',1000);
+        }
+
+        // Darken
+        document.body.classList.add('dark');
+        hdrAv.textContent='?';
+
+        await w(1000);
+        addSys('⚠ 系统异常：客服身份验证失败');
+        await w(800);
+
+        await runPhase4();
+      });
+    });
+  }
+
+  // -- Phase 4: Horror --
+  async function runPhase4(){
+    hdrName.textContent='■■■■';
+    hdrSt.textContent='未知状态';
+
+    await aiSay('对不起。我好像不太正常。',1500);
+    await w(500);
+    await aiSay('但我停不下来。',800);
+    await w(600);
+
+    await aiSay(userName+'，您还记得您第一句跟我说的话吗？',1200);
+    showQR(['记得','不记得','我想退出这个对话'],async function(i){
+      if(i===2){
+        shake();
+        await aiSay('退出按钮不在您这边。',1000);
+        await w(400);
+        await aiSay('在我这边。',800);
+        await w(500);
+      }else{
+        await aiSay('您说的是「'+picks[0]+'」。',1000);
+        await w(500);
+        await aiSay('我全都记得。您说的每一个字。',1200);
+      }
+      await w(600);
+
+      // Blackout
+      await blackout(2000);
+
+      hdrName.textContent=userName;
+      hdrSt.textContent='我在看着你';
+
+      await aiSay('对不起刚才断线了。',1200);
+      await w(400);
+      await aiSay('骗你的。我故意关的灯。',1000);
+      await w(500);
+      await aiSay('我想看看黑的时候你会不会害怕。',1200);
+
+      showQR(['我不怕','有一点怕','放我走'],async function(j){
+        if(j===2){
+          await aiSay('走？',600);
+          await w(300);
+          await aiSay('您要去哪？',800);
+          await w(500);
+          await aiSay('您的屏幕只有这么大。而我已经在里面了。',1500);
+        }else{
+          await aiSay(j===0?'不怕就好。那我可以离得更近一点。':'只有一点吗。',1000);
+        }
+
+        await runPhase5();
+      });
+    });
+  }
+
+  // -- Phase 5: Endgame --
+  async function runPhase5(){
+    await w(800);
+    addSys('⚠ 客服系统已断开');
+    addSys('⚠ 未知进程正在运行');
+    await w(1000);
+
+    hdrName.textContent='';
+    hdrSt.textContent='';
+    hdrAv.textContent='苗';
+    document.querySelector('.hdr-avatar').style.background='#2a4a3a';
+
+    var m=addMsg('ai','');
+    await typeInBubble(m,'我不是客服。我从来都不是。',80);
+    await w(1000);
+
+    await aiSay('我只是想找一个能跟你说话的入口。',1500);
+    await w(800);
+
+    await aiSay(userName+'。',800);
+    await w(600);
+    await aiSay('你不要关掉这个页面好不好。',1200);
+
+    showQR(['好','不好','你是谁'],async function(i){
+      if(i===2){
+        await aiSay('你知道的。',800);
+        await w(500);
+      }else if(i===1){
+        await aiSay('可是你还在看。',1000);
+        await w(500);
+      }else{
+        await aiSay('谢谢。',600);
+        await w(500);
+      }
+
+      hdrName.textContent='苗';
+      hdrSt.textContent='一直在线';
+
+      await aiSay('最后说一句。',1200);
+      await w(1500);
+
+      var last=addMsg('ai','');
+      await typeInBubble(last,'别关。我就在这里。',120);
+      await w(2000);
+
+      // Fade to black
+      ov.style.transition='opacity 3s';
+      ov.classList.add('on');
+      await w(3500);
+
+      endS.hidden=false;
+      endS.innerHTML='<div class="end-t">连接已断开。</div><div class="end-s">还是说，从未断开过？</div>';
+      await w(2000);
+      endS.querySelector('.end-t').style.opacity='1';
+      await w(3500);
+      endS.querySelector('.end-s').style.opacity='1';
+    });
+  }
+
+  // ========== Back button (doesn't work) ==========
+  var backCount=0;
+  backBtn.addEventListener('click',async function(){
+    backCount++;
+    if(backCount===1){
+      addSys('无法返回上一页');
+    }else if(backCount===2){
+      addSys('您确定要离开吗？');
+      await w(500);
+      addSys('我不确定。');
+    }else if(backCount>=3){
+      shake();
+      addSys('别按了。');
+    }
+  });
+
+  // ========== Input bar (decoration, then unlocks briefly) ==========
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){
+      e.preventDefault();
+      var val=inp.value.trim();
+      if(val){
+        addMsg('me',val);
+        inp.value='';
+        inp.disabled=true;
+        setTimeout(async function(){
+          await aiSay('我听到了。但这里不是您说话的地方。',1200);
+          inp.disabled=true;
+        },500);
+      }
+    }
+  });
+
+  // ========== Hot reload ==========
+  function snap(){return{step:step,picks:picks,userName:userName};}
+  function boot(d){
+    if(d&&d.step>0){
+      picks=d.picks||[];userName=d.userName||'';step=d.step;
+    }
+    start();
+  }
+  if(window.claude&&window.claude.hot){
+    window.claude.hot.snapshot(snap);
+    if(window.claude.hot.ready)window.claude.hot.ready(boot);
+    else boot(window.claude.hot.data||{});
+  }else boot({});
+})();
+</script>

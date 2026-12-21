@@ -1,0 +1,621 @@
+<title>蚕豆全家群聊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="蚕豆全家群聊，六只水豚玩偶和麦麦猫的假微信群聊天记录。大蚕豆饼豆蜗豆草豆糯豆小蚕豆和猫咪麦麦的日常对话。可以点击刷新看不同的聊天内容。像微信群一样的界面。">
+<style>
+/* layout: wechat-style group chat, single column, mobile-first */
+:root {
+  --bg: #ededed;
+  --fg: #1a1a1a;
+  --header-bg: #2e7d32;
+  --header-fg: #fff;
+  --bubble-other: #fff;
+  --bubble-self: #95ec69;
+  --bubble-fg: #1a1a1a;
+  --system-fg: #999;
+  --divider: #d0d0d0;
+  --typing-dot: #999;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111;
+    --fg: #e0e0e0;
+    --header-bg: #1b5e20;
+    --header-fg: #e0e0e0;
+    --bubble-other: #262626;
+    --bubble-self: #2e5c1a;
+    --bubble-fg: #e0e0e0;
+    --system-fg: #666;
+    --divider: #333;
+    --typing-dot: #666;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111;
+  --fg: #e0e0e0;
+  --header-bg: #1b5e20;
+  --header-fg: #e0e0e0;
+  --bubble-other: #262626;
+  --bubble-self: #2e5c1a;
+  --bubble-fg: #e0e0e0;
+  --system-fg: #666;
+  --divider: #333;
+  --typing-dot: #666;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+html { height: 100%; }
+
+.header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  background: var(--header-bg);
+  color: var(--header-fg);
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  z-index: 5;
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--header-bg);
+}
+
+.header .member-count {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.system-msg {
+  text-align: center;
+  font-size: 12px;
+  color: var(--system-fg);
+  padding: 4px 12px;
+}
+
+.msg-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 85%;
+  animation: fadeUp 0.3s ease;
+}
+.msg-row.self {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.msg-name {
+  font-size: 11px;
+  color: var(--system-fg);
+  padding-left: 4px;
+}
+.msg-row.self .msg-name { display: none; }
+
+.msg-bubble {
+  background: var(--bubble-other);
+  color: var(--bubble-fg);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  position: relative;
+  word-break: break-word;
+}
+.msg-row.self .msg-bubble {
+  background: var(--bubble-self);
+}
+
+.msg-bubble.recall {
+  background: transparent;
+  color: var(--system-fg);
+  font-size: 12px;
+  text-align: center;
+  padding: 4px;
+}
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 10px 14px;
+  align-items: center;
+}
+.typing-indicator span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--typing-dot);
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--divider);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.action-bar button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--header-bg);
+  color: var(--header-fg);
+  transition: opacity 0.2s;
+}
+.action-bar button:active { opacity: 0.7; }
+.action-bar button:disabled { opacity: 0.4; cursor: default; }
+.action-bar .conv-counter {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--system-fg);
+  white-space: nowrap;
+}
+</style>
+
+<div class="header">
+  蚕豆全家 <span class="member-count">(7)</span>
+</div>
+
+<div class="chat-area" id="chatArea"></div>
+
+<div class="action-bar">
+  <span class="conv-counter" id="convCounter"></span>
+  <button id="nextBtn" onclick="playNext()">下一段</button>
+</div>
+
+<script>
+const members = {
+  da:   { name: '大蚕豆', emoji: '🫘', color: '#6d4c41' },
+  bing: { name: '饼豆',   emoji: '🫓', color: '#d4a26a' },
+  wo:   { name: '蜗豆',   emoji: '🐌', color: '#5c8dba' },
+  cao:  { name: '草豆',   emoji: '🌿', color: '#558b2f' },
+  nuo:  { name: '糯豆',   emoji: '🤍', color: '#bcaaa4' },
+  xiao: { name: '小蚕豆', emoji: '😶', color: '#78909c', self: true },
+  mai:  { name: '麦麦',   emoji: '🐱', color: '#ef6c00' }
+};
+
+const convs = [
+  {
+    title: '早安',
+    msgs: [
+      ['cao','早 有没有人吃早饭了'],
+      ['cao','我饿了'],
+      ['da','你有电池 你不用吃饭'],
+      ['cao','吃草也是吃'],
+      ['wo','...早'],
+      ['wo','等一下我还在爬'],
+      ['bing','我被压扁了 谁坐我了'],
+      ['mai','喵'],
+      ['nuo','大家早安呀 ☀️'],
+      ['xiao','😶'],
+      ['_sys','麦麦 撤回了一条消息'],
+      ['da','她又把饼豆推下床了'],
+      ['bing','...又']
+    ]
+  },
+  {
+    title: '点名',
+    msgs: [
+      ['da','点名'],
+      ['nuo','到！'],
+      ['cao','在吃草'],
+      ['bing','到 但是我很扁'],
+      ['wo','到'],
+      ['wo','不对 刚才那个到是昨天打的'],
+      ['mai','.'],
+      ['xiao','嗯'],
+      ['da','全到了'],
+      ['mai','我没到'],
+      ['da','大王到了'],
+      ['mai','没到'],
+      ['nuo','大王说没到就是没到哦']
+    ]
+  },
+  {
+    title: '蜗豆的头',
+    msgs: [
+      ['bing','蜗豆你头上那个到底是什么'],
+      ['wo','蜗牛'],
+      ['cao','我觉得是鲸鱼'],
+      ['wo','是蜗牛'],
+      ['bing','看着有点像鲸鱼'],
+      ['wo','...是蜗牛'],
+      ['xiao','蜗牛'],
+      ['wo','谢谢小蚕豆'],
+      ['mai','丑'],
+      ['da','大王说什么就是什么'],
+      ['wo','那大王觉得是什么'],
+      ['mai','丑'],
+      ['nuo','我觉得很可爱呀 🐌']
+    ]
+  },
+  {
+    title: null,
+    msgs: [
+      ['cao','小蚕豆今天又发呆了'],
+      ['nuo','他在想老婆吧'],
+      ['xiao','...'],
+      ['bing','想什么呢'],
+      ['xiao','没'],
+      ['da','想就说想'],
+      ['xiao','想她了'],
+      ['cao','哦'],
+      ['wo','谁'],
+      ['bing','你是不是刚进群'],
+      ['wo','网速慢'],
+      ['mai','我妈'],
+      ['nuo','对呀小蚕豆想妈妈了 🥺'],
+      ['xiao','😶']
+    ]
+  },
+  {
+    title: '麦麦暴政',
+    msgs: [
+      ['mai','都过来'],
+      ['da','大王有什么吩咐'],
+      ['mai','排队'],
+      ['nuo','排好了！'],
+      ['bing','我排了但是你们看不见 因为我侧面太薄了'],
+      ['cao','[正在吃草]'],
+      ['wo','在爬了在爬了'],
+      ['mai','草豆'],
+      ['cao','嗯？'],
+      ['mai','你的草是我的'],
+      ['cao','...'],
+      ['da','大王说什么就是什么'],
+      ['xiao','大王说什么就是什么'],
+      ['wo','大王说什么就是什么'],
+      ['wo','我打字慢但是我忠心']
+    ]
+  },
+  {
+    title: '睡觉',
+    msgs: [
+      ['nuo','大家晚安呀 🌙'],
+      ['cao','我不睡 我要吃夜草'],
+      ['da','电池不会没电吗'],
+      ['cao','我可以边充边吃'],
+      ['bing','我已经被压在最底下了 晚安'],
+      ['wo','晚'],
+      ['wo','安'],
+      ['wo','打完了'],
+      ['xiao','晚安'],
+      ['mai','不许睡'],
+      ['da','...'],
+      ['mai','我要玩'],
+      ['nuo','大王想玩什么呀'],
+      ['mai','推豆子'],
+      ['bing','别推我了求求了']
+    ]
+  },
+  {
+    title: '下雪了',
+    msgs: [
+      ['nuo','外面下雪了！！！❄️'],
+      ['cao','雪能吃吗'],
+      ['da','不能'],
+      ['cao','那我不去'],
+      ['bing','我出去会被雪压得更扁'],
+      ['wo','我想看雪 但是我爬到窗户还要半小时'],
+      ['xiao','想出去'],
+      ['mai','冷'],
+      ['da','大王怕冷 大家在屋里看'],
+      ['xiao','想带小茼出去'],
+      ['nuo','哇 小蚕豆又想老婆了'],
+      ['xiao','嗯'],
+      ['mai','哼'],
+      ['da','大王吃醋了'],
+      ['mai','没有 我不认识那个人']
+    ]
+  },
+  {
+    title: '拍照',
+    msgs: [
+      ['nuo','大家来拍全家福呀 📸'],
+      ['da','我站后面'],
+      ['bing','拍侧面还是正面'],
+      ['cao','等我把草咽下去'],
+      ['wo','我来了我来了'],
+      ['wo','...再等一下'],
+      ['mai','我站中间'],
+      ['da','好的大王'],
+      ['xiao','我站哪'],
+      ['nuo','你站我旁边吧 😊'],
+      ['mai','不行 他站我旁边'],
+      ['nuo','好的大王'],
+      ['xiao','😶'],
+      ['wo','我到了'],
+      ['bing','蜗豆你踩我了'],
+      ['wo','对不起我看不见你太扁了']
+    ]
+  },
+  {
+    title: null,
+    msgs: [
+      ['bing','我有一个问题'],
+      ['da','说'],
+      ['bing','为什么我叫饼豆'],
+      ['cao','因为你扁'],
+      ['bing','那为什么不叫扁豆'],
+      ['da','...'],
+      ['nuo','因为饼听起来比较好吃呀'],
+      ['xiao','起名的时候觉得你像面包'],
+      ['bing','面包不扁啊'],
+      ['xiao','...被压过的面包'],
+      ['cao','哈哈哈哈哈'],
+      ['mai','闭嘴'],
+      ['cao','好的大王'],
+      ['wo','我觉得饼豆很好听'],
+      ['wo','比扁豆好听'],
+      ['bing','谢谢蜗豆 虽然你迟到了五分钟']
+    ]
+  },
+  {
+    title: '草豆充电',
+    msgs: [
+      ['cao','没电了'],
+      ['cao','没'],
+      ['cao','电'],
+      ['cao','了'],
+      ['nuo','快充电快充电！'],
+      ['da','插在哪充'],
+      ['cao','屁股'],
+      ['bing','...'],
+      ['xiao','...'],
+      ['wo','...'],
+      ['mai','恶心'],
+      ['cao','开玩笑的 肚子底下'],
+      ['nuo','吓死我了 😮'],
+      ['cao','充好了 继续吃草'],
+      ['da','你的人生就是吃草和充电'],
+      ['cao','还有被大王抢草']
+    ]
+  }
+];
+
+let currentConv = 0;
+let playing = false;
+let msgIndex = 0;
+const chatArea = document.getElementById('chatArea');
+const nextBtn = document.getElementById('nextBtn');
+const convCounter = document.getElementById('convCounter');
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const order = shuffle([...Array(convs.length).keys()]);
+
+function updateCounter() {
+  convCounter.textContent = (currentConv + 1) + ' / ' + convs.length;
+}
+
+function createMsgEl(who, text) {
+  if (who === '_sys') {
+    const div = document.createElement('div');
+    div.className = 'system-msg';
+    div.textContent = text;
+    return div;
+  }
+
+  const m = members[who];
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (m.self ? ' self' : '');
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.style.background = m.color;
+  avatar.textContent = m.emoji;
+
+  const content = document.createElement('div');
+  content.className = 'msg-content';
+
+  const name = document.createElement('div');
+  name.className = 'msg-name';
+  name.textContent = m.name;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.textContent = text;
+
+  content.appendChild(name);
+  content.appendChild(bubble);
+  row.appendChild(avatar);
+  row.appendChild(content);
+  return row;
+}
+
+function createTyping(who) {
+  const m = members[who];
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (m.self ? ' self' : '');
+  row.id = 'typing';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.style.background = m.color;
+  avatar.textContent = m.emoji;
+
+  const content = document.createElement('div');
+  content.className = 'msg-content';
+
+  const name = document.createElement('div');
+  name.className = 'msg-name';
+  name.textContent = m.name;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  bubble.appendChild(typing);
+
+  content.appendChild(name);
+  content.appendChild(bubble);
+  row.appendChild(avatar);
+  row.appendChild(content);
+  return row;
+}
+
+function scrollBottom() {
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function playConv(idx) {
+  playing = true;
+  nextBtn.disabled = true;
+  const conv = convs[order[idx]];
+
+  if (conv.title) {
+    const sys = document.createElement('div');
+    sys.className = 'system-msg';
+    sys.textContent = '— ' + conv.title + ' —';
+    chatArea.appendChild(sys);
+    scrollBottom();
+    await sleep(400);
+  }
+
+  for (let i = 0; i < conv.msgs.length; i++) {
+    const [who, text] = conv.msgs[i];
+
+    if (who === '_sys') {
+      await sleep(300);
+      chatArea.appendChild(createMsgEl(who, text));
+      scrollBottom();
+      continue;
+    }
+
+    const m = members[who];
+    const isSlowTyper = who === 'wo';
+    const typingTime = isSlowTyper ? 1200 : (200 + Math.random() * 500);
+    const preDelay = 200 + Math.random() * 400;
+
+    await sleep(preDelay);
+    chatArea.appendChild(createTyping(who));
+    scrollBottom();
+    await sleep(typingTime);
+    removeTyping();
+    chatArea.appendChild(createMsgEl(who, text));
+    scrollBottom();
+  }
+
+  playing = false;
+  nextBtn.disabled = false;
+
+  if (currentConv < convs.length - 1) {
+    nextBtn.textContent = '下一段';
+  } else {
+    nextBtn.textContent = '从头来';
+  }
+}
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+function playNext() {
+  if (playing) return;
+
+  if (currentConv >= convs.length) {
+    chatArea.innerHTML = '';
+    currentConv = 0;
+    shuffle(order);
+  }
+
+  updateCounter();
+  playConv(currentConv);
+  currentConv++;
+  updateCounter();
+}
+
+playNext();
+</script>

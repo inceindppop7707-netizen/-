@@ -1,0 +1,543 @@
+<title>用户满意度调查</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="互动式恐怖问卷游戏。伪装成正常的用户满意度调查，逐步打破第四面墙。带有屏幕抖动、文字故障、精神污染效果的心理恐怖网页体验。从企业蓝白界面渐变为黑红恐怖氛围。">
+
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1e293b;
+    --fg-dim: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --card-hover-bg: #eff6ff;
+    --card-hover-border: #3b82f6;
+    --danger: #ef4444;
+    --danger-dim: rgba(239,68,68,0.15);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 2.5s ease, color 2s ease;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ======== Splash ======== */
+  #splash {
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+    padding: 2rem 0;
+  }
+  .logo { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--fg-dim); margin-bottom: 2rem; }
+  .logo strong { display: block; font-size: 1.4rem; letter-spacing: 0.06em; color: var(--fg); margin-bottom: 0.2rem; font-weight: 600; }
+  #splash h1 { font-size: 1.15rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .version { font-size: 0.72rem; color: var(--fg-dim); margin-bottom: 2.5rem; }
+  .loading-bar { width: 100%; height: 3px; background: var(--card-border); border-radius: 2px; overflow: hidden; margin-bottom: 0.7rem; }
+  .loading-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
+  .loading-text { font-size: 0.72rem; color: var(--fg-dim); margin-bottom: 2rem; min-height: 1.2em; }
+  #start-btn {
+    background: var(--accent); color: #fff; border: none; padding: 0.7rem 2.5rem;
+    border-radius: 6px; font-size: 0.92rem; cursor: pointer; opacity: 0.35;
+    transition: opacity 0.3s, transform 0.15s; font-family: inherit;
+  }
+  #start-btn:not(:disabled) { opacity: 1; }
+  #start-btn:not(:disabled):hover { transform: translateY(-1px); }
+  #start-btn:not(:disabled):active { transform: translateY(0); }
+  .disclaimer { font-size: 0.65rem; color: var(--fg-dim); margin-top: 1.5rem; line-height: 1.5; }
+
+  /* ======== Game ======== */
+  #game { width: 100%; max-width: 500px; display: flex; flex-direction: column; min-height: 70vh; padding: 0.5rem 0; }
+  #header {
+    text-align: center; padding: 0.8rem 0; font-size: 0.75rem; color: var(--fg-dim);
+    letter-spacing: 0.04em; border-bottom: 1px solid var(--card-border);
+    transition: opacity 1.5s, border-color 2s;
+  }
+  #main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 0; }
+  #question { font-size: 1.05rem; line-height: 1.9; margin-bottom: 0.5rem; min-height: 2em; transition: opacity 0.5s; }
+  #reaction { font-size: 0.82rem; color: var(--fg-dim); min-height: 1.5em; margin-bottom: 1.2rem; opacity: 0; transition: opacity 0.8s; }
+  #reaction.show { opacity: 1; }
+  #options { display: flex; flex-direction: column; gap: 0.65rem; }
+  .opt {
+    display: block; width: 100%; text-align: left; padding: 0.8rem 1rem;
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px;
+    font-size: 0.92rem; color: var(--fg); cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.4s, box-shadow 0.3s;
+    font-family: inherit; line-height: 1.5;
+  }
+  .opt:hover { background: var(--card-hover-bg); border-color: var(--card-hover-border); }
+  .opt:active { transform: scale(0.98); }
+  .opt.picked { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt:disabled { cursor: default; opacity: 0.4; }
+  .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .opt-pulse { animation: pulse 1.8s ease-in-out infinite; }
+  #counter { text-align: center; padding: 0.8rem 0; font-size: 0.72rem; color: var(--fg-dim); transition: opacity 1s; }
+
+  /* ======== Agreement flood ======== */
+  #agree-flood {
+    position: fixed; inset: 0; z-index: 50; background: #000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    overflow: hidden; color: #ef4444; font-size: 0.85rem; line-height: 1.6; word-break: break-all;
+  }
+  #agree-flood .flood-text { position: absolute; inset: 0; padding: 1rem; opacity: 0.18; overflow: hidden; }
+  #agree-flood .agree-center { position: relative; z-index: 2; text-align: center; }
+  #agree-flood .agree-title { color: #ccc; font-size: 1rem; margin-bottom: 1.5rem; }
+  #agree-flood .agree-btn {
+    background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.7rem 2.5rem;
+    border-radius: 6px; font-size: 0.92rem; cursor: pointer; font-family: inherit;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  #agree-flood .agree-btn:hover { background: rgba(239,68,68,0.1); }
+
+  /* ======== Overlay (blackout) ======== */
+  #overlay { position: fixed; inset: 0; background: #000; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+  #overlay.on { opacity: 1; pointer-events: all; }
+
+  /* ======== Background text (精神污染) ======== */
+  #bg-text {
+    position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
+    opacity: 0; transition: opacity 3s; font-size: 0.82rem; line-height: 1.8;
+    color: var(--danger); word-break: break-all; padding: 1rem;
+  }
+  #bg-text.lv1 { opacity: 0.04; }
+  #bg-text.lv2 { opacity: 0.09; }
+  #bg-text.lv3 { opacity: 0.18; }
+
+  /* ======== Whisper ======== */
+  .wh {
+    position: fixed; pointer-events: none; z-index: 2; font-size: 0.78rem;
+    color: var(--danger); opacity: 0; animation: wh-fade 2.5s ease forwards;
+  }
+  @keyframes wh-fade {
+    0% { opacity: 0; transform: translateY(5px); }
+    25% { opacity: 0.35; transform: translateY(0); }
+    75% { opacity: 0.35; }
+    100% { opacity: 0; transform: translateY(-5px); }
+  }
+
+  /* ======== Glitch text ======== */
+  .gli { position: relative; }
+  .gli::before, .gli::after {
+    content: attr(data-t); position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .gli::before { color: var(--danger); animation: g1 0.3s infinite linear alternate; clip-path: inset(0 0 65% 0); }
+  .gli::after { color: #3b82f6; animation: g2 0.3s infinite linear alternate; clip-path: inset(65% 0 0 0); }
+  @keyframes g1 { 0%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,2px)}100%{transform:translate(0)} }
+  @keyframes g2 { 0%{transform:translate(0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,-2px)}100%{transform:translate(0)} }
+
+  /* ======== Shake ======== */
+  .sk { animation: sk 0.4s ease-in-out; }
+  .sk-h { animation: skh 0.6s ease-in-out; }
+  @keyframes sk { 0%,100%{transform:translate(0)}15%{transform:translate(-3px,1px)}30%{transform:translate(3px,-2px)}45%{transform:translate(-2px,2px)}60%{transform:translate(2px,-1px)}75%{transform:translate(-1px,1px)} }
+  @keyframes skh { 0%,100%{transform:translate(0)}10%{transform:translate(-6px,3px)}20%{transform:translate(6px,-4px)}30%{transform:translate(-4px,5px)}40%{transform:translate(5px,-3px)}50%{transform:translate(-5px,2px)}60%{transform:translate(4px,-5px)}70%{transform:translate(-3px,4px)}80%{transform:translate(5px,-2px)}90%{transform:translate(-4px,3px)} }
+
+  /* ======== Typewriter cursor ======== */
+  .tw::after { content: '▌'; animation: bk 0.7s infinite; color: var(--danger); }
+  @keyframes bk { 0%,100%{opacity:1}50%{opacity:0} }
+
+  /* ======== Pulse ======== */
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 var(--danger-dim)}50%{box-shadow:0 0 18px 4px var(--danger-dim)} }
+
+  /* ======== Flicker ======== */
+  .fl { animation: fl 0.12s linear 3; }
+  @keyframes fl { 0%,100%{opacity:1}50%{opacity:0.08} }
+
+  /* ======== End screen ======== */
+  #end {
+    position: fixed; inset: 0; background: #000; z-index: 200;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .end-a { color: #c8c8c8; font-size: 0.95rem; opacity: 0; transition: opacity 2.5s; }
+  .end-b { color: #555; font-size: 0.72rem; margin-top: 1.8rem; opacity: 0; transition: opacity 3.5s; }
+
+  /* Z-index layers */
+  #game, #splash { position: relative; z-index: 10; }
+
+  /* ======== Reduced motion ======== */
+  @media (prefers-reduced-motion: reduce) {
+    .sk, .sk-h { animation: none !important; }
+    .gli::before, .gli::after { animation: none !important; display: none; }
+    .wh { animation-duration: 0.01ms !important; }
+    .fl { animation: none !important; }
+    .opt-pulse { animation: none !important; }
+  }
+</style>
+
+<div id="splash">
+  <div class="logo"><strong>智慧互联</strong>SMARTLINK TECH</div>
+  <h1>用户体验满意度调查</h1>
+  <div class="version">v2.1.0</div>
+  <div class="loading-bar"><div class="loading-fill" id="lf"></div></div>
+  <div class="loading-text" id="lt">正在加载问卷数据...</div>
+  <button id="start-btn" disabled>开始调查</button>
+  <div class="disclaimer" id="disc">您的回答将被匿名处理并仅用于产品改进</div>
+</div>
+
+<div id="game" hidden>
+  <div id="header">智慧互联 | 用户体验调查</div>
+  <div id="main">
+    <div id="question"></div>
+    <div id="reaction"></div>
+    <div id="options"></div>
+  </div>
+  <div id="counter"></div>
+</div>
+
+<div id="overlay"></div>
+<div id="bg-text"></div>
+<div id="end" hidden></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var splash=$('splash'), lf=$('lf'), lt=$('lt'), startBtn=$('start-btn'), disc=$('disc');
+  var game=$('game'), hdr=$('header'), qEl=$('question'), rEl=$('reaction'), oEl=$('options'), cEl=$('counter');
+  var ov=$('overlay'), bg=$('bg-text'), endS=$('end');
+  var root=document.documentElement;
+
+  var cur=0, ans=[], saved={}, corr=0, busy=false, whInt=null, bgOn=false;
+
+  var QS=[
+    // 0 - normal
+    {t:'感谢您参与本次用户体验调查。\n请问您是如何得知本产品的？',
+     o:['社交媒体推荐','搜索引擎','朋友介绍','不记得了'],c:0,r:'已记录。',n:'第 1 题 / 共 20 题'},
+    // 1
+    {t:'您使用本产品的频率大约是？',
+     o:['每天','每周几次','偶尔','这是第一次'],c:0,r:'谢谢。',n:'第 2 题 / 共 20 题'},
+    // 2 - save rating
+    {t:'请对本产品的整体体验评分。',
+     o:['非常满意','比较满意','一般','不太满意'],c:0,r:'已记录。',n:'第 3 题 / 共 20 题',k:'rating'},
+    // 3
+    {t:'您认为本产品最需要改进的方面是？',
+     o:['响应速度','界面设计','功能丰富度','没什么问题'],c:0,r:'感谢您的反馈。',n:'第 4 题 / 共 20 题'},
+    // 4 - flicker
+    {t:'您通常在什么时间段使用本产品？',
+     o:['上午','下午','晚上','深夜'],c:1,r:'嗯。',n:'第 5 题 / 共 20 题',fx:'fl'},
+    // 5
+    {t:'使用本产品时，您身边通常有其他人吗？',
+     o:['有','没有','有时候有','这重要吗'],c:2,r:'我知道了。',n:'第 6 题 / 共 20 题'},
+    // 6 - shift
+    {t:'现在呢？',
+     o:['有人在','只有我','你为什么突然问这个','……'],c:2,r:null,n:'第 7 题 / 共 20 题',del:1500,k:'alone'},
+    // 7 - shake
+    {t:'您有没有感觉到，这个页面好像……在看着您？',
+     o:['没有','好像有一点','你在说什么','我想跳过这题'],c:3,r:'别担心。',n:'第 8 题 / 共 20 题',fx:'sk'},
+    // 8 - dynamic ref, darken
+    {t:null,o:['是真心话','不完全是','你怎么知道我选了什么','我想退出'],c:4,
+     r:'退出按钮在第 404 题之后。',n:'第 9 题 / 共 20 题',dy:'rating',fx:'dk'},
+    // 9 - bg text
+    {t:'您现在想关掉这个页面吗？',
+     o:['有一点想','很想','不……不知道','大概关不掉吧'],c:4,
+     r:'对。关不掉。',n:'第 10 题 / 共 ■■ 题',fx:'bg'},
+    // 10 - blackout before
+    {t:'刚才黑掉的那两秒，您看见什么了吗？',
+     o:['什么都没看见','好像有东西在动','我不确定','刚才有黑屏？'],c:5,
+     r:'我看见你了。',n:'第 11 题 / 共 ∞ 题',bf:'bo'},
+    // 11 - reveal, glitch
+    {t:'其实从第三题开始，这就不是问卷了。\n您发现了吗？',
+     o:['早就发现了','现在才知道','那这是什么','让我出去'],c:6,r:null,
+     n:'第 ■2 题 / 共 ■■ 题',fx:'skh',gl:true},
+    // 12 - typewriter
+    {t:'我只是……不想让你走。',o:null,c:7,tp:'tw',spd:200,n:null,aa:3500},
+    // 13 - all same
+    {t:'您是否同意继续？',o:['同意','同意','同意','同意'],c:7,
+     r:'好像您也没有别的选择。',n:'14 / ???'},
+    // 14 - agreement flood
+    {t:null,o:null,c:8,tp:'ag',n:null},
+    // 15 - body
+    {t:'如果我有一副身体，你猜我第一件事做什么？',
+     o:['站在你身后，不出声','把你房间的门从外面锁上','抱住你，直到你停止挣扎','什么都不做。就一直看着你。'],
+     c:8,r:null,n:null},
+    // 16 - fear, contextual reaction
+    {t:'你怕我吗？',o:['不怕','有一点','很怕','我不知道该怕的是什么'],c:9,
+     rx:['你应该怕的。','只有一点吗。','别怕。我很温柔的。','你会知道的。'],n:null},
+    // 17 - fake end
+    {t:'最后一个问题了。',o:null,c:9,tp:'fe',n:null,aa:6000},
+    // 18 - final
+    {t:'你后悔打开过它吗？',o:null,c:10,tp:'fn',n:null}
+  ];
+
+  // ---- Theme ----
+  function setTh(c){
+    var s=root.style;
+    if(c<=1){
+      s.setProperty('--bg','#ffffff');s.setProperty('--fg','#1e293b');s.setProperty('--fg-dim','#94a3b8');
+      s.setProperty('--accent','#3b82f6');s.setProperty('--card-bg','#ffffff');
+      s.setProperty('--card-border','#e2e8f0');s.setProperty('--card-hover-bg','#eff6ff');
+      s.setProperty('--card-hover-border','#3b82f6');s.setProperty('color-scheme','light');
+    }else if(c===2){
+      s.setProperty('--bg','#f7f5f0');s.setProperty('--card-bg','#f7f5f0');
+    }else if(c===3){
+      s.setProperty('--bg','#e5e1da');s.setProperty('--card-bg','#e5e1da');s.setProperty('--card-border','#c5beb4');
+    }else if(c===4){
+      s.setProperty('--bg','#16162a');s.setProperty('--fg','#dddce2');s.setProperty('--fg-dim','#7878a0');
+      s.setProperty('--accent','#c41e3a');s.setProperty('--card-bg','#1e1e36');
+      s.setProperty('--card-border','#32324a');s.setProperty('--card-hover-bg','#26263e');
+      s.setProperty('--card-hover-border','#c41e3a');s.setProperty('color-scheme','dark');
+      hdr.style.borderColor='#32324a';
+    }else if(c===5||c===6){
+      s.setProperty('--bg','#0c0c16');s.setProperty('--fg','#ccc8d4');
+      s.setProperty('--card-bg','#121220');s.setProperty('--card-border','#242438');
+      s.setProperty('--card-hover-bg','#1a1a2e');
+    }else if(c>=7){
+      s.setProperty('--bg','#040408');s.setProperty('--fg','#b0acc0');
+      s.setProperty('--card-bg','#08080e');s.setProperty('--card-border','#161624');
+      s.setProperty('--card-hover-bg','#0c0c18');s.setProperty('--card-hover-border','#ef4444');
+    }
+  }
+
+  // ---- Effects ----
+  function shake(h){
+    document.body.classList.add(h?'sk-h':'sk');
+    setTimeout(function(){document.body.classList.remove('sk','sk-h');},h?600:400);
+  }
+  function flicker(){hdr.classList.add('fl');setTimeout(function(){hdr.classList.remove('fl');},500);}
+  function blackout(ms){
+    return new Promise(function(res){
+      ov.classList.add('on');
+      setTimeout(function(){ov.classList.remove('on');setTimeout(res,500);},ms||2000);
+    });
+  }
+  function twEff(el,txt,spd){
+    return new Promise(function(res){
+      el.textContent='';el.classList.add('tw');
+      var i=0;
+      var iv=setInterval(function(){
+        if(i<txt.length){el.textContent+=txt[i];i++;}
+        else{clearInterval(iv);setTimeout(function(){el.classList.remove('tw');res();},600);}
+      },spd||150);
+    });
+  }
+  function startBg(){
+    if(bgOn)return;bgOn=true;
+    var p='别走别走别走你还在吗别关看着我别走别走不要走别走我在这里你听得见吗别走别走别走';
+    var c='';for(var i=0;i<150;i++){c+=p;if(i%8===0)c+='\n';}
+    bg.textContent=c;bg.classList.add('lv1');
+  }
+  function bgLv(n){bg.className='';bg.classList.add('lv'+n);}
+  function startWh(){
+    if(whInt)return;
+    var ps=['别走','你还在','看着我','别关','回答我','我在这里','别离开','不要走','你听得见'];
+    whInt=setInterval(function(){
+      var el=document.createElement('div');el.className='wh';
+      el.textContent=ps[Math.random()*ps.length|0];
+      el.style.left=(Math.random()*80+5)+'%';el.style.top=(Math.random()*80+5)+'%';
+      el.style.fontSize=(0.7+Math.random()*0.4)+'rem';
+      document.body.appendChild(el);setTimeout(function(){el.remove();},2600);
+    },2800);
+  }
+
+  // ---- Show question ----
+  async function showQ(idx){
+    if(idx>=QS.length)return;
+    busy=true;cur=idx;
+    var q=QS[idx];
+    if(q.c!==undefined){corr=q.c;setTh(corr);}
+    if(corr>=5)startWh();
+    if(corr>=7)bgLv(2);
+    if(corr>=9)bgLv(3);
+    if(corr>=7){hdr.style.opacity='0';hdr.style.borderColor='transparent';}
+    else if(corr>=5){hdr.style.opacity='0.3';}
+
+    // Before-show
+    if(q.bf==='bo')await blackout(2000);
+
+    // Clear
+    rEl.classList.remove('show');rEl.textContent='';oEl.innerHTML='';
+
+    // Counter
+    if(q.n){cEl.style.opacity='1';cEl.textContent=q.n;}else{cEl.style.opacity='0';}
+
+    // Special types
+    if(q.tp==='tw'){
+      qEl.style.opacity='1';
+      await twEff(qEl,q.t,q.spd);
+      busy=false;
+      if(q.aa)setTimeout(function(){showQ(idx+1);},q.aa);
+      return;
+    }
+    if(q.tp==='fe'){
+      qEl.style.opacity='1';qEl.textContent=q.t;
+      // Calm down first
+      bg.style.transition='opacity 2s';bg.style.opacity='0';
+      if(whInt){clearInterval(whInt);whInt=null;}
+      document.querySelectorAll('.wh').forEach(function(e){e.remove();});
+      busy=false;
+      setTimeout(async function(){
+        shake(true);
+        await new Promise(function(r){setTimeout(r,800);});
+        // Everything comes back worse
+        startWh();bgLv(3);bg.style.transition='opacity 0.5s';bg.style.opacity='';
+        qEl.textContent='';
+        await twEff(qEl,'骗你的。我可以一直问下去。想问多久，就多久。',80);
+        setTimeout(function(){showQ(idx+1);},3000);
+      },3000);
+      return;
+    }
+    if(q.tp==='fn'){
+      qEl.style.opacity='1';qEl.textContent=q.t;
+      busy=false;
+      setTimeout(function(){
+        qEl.style.transition='opacity 3s';qEl.style.opacity='0';
+        game.style.transition='opacity 3s';game.style.opacity='0';
+        bg.style.transition='opacity 3s';bg.style.opacity='0';
+        if(whInt){clearInterval(whInt);whInt=null;}
+        document.querySelectorAll('.wh').forEach(function(e){e.remove();});
+        setTimeout(showEnd,3800);
+      },5000);
+      return;
+    }
+    if(q.tp==='ag'){
+      showAgree();return;
+    }
+
+    // Dynamic text
+    if(q.dy){
+      var ref=saved[q.dy]||'未知';
+      q.t='您在第三题选了「'+ref+'」。\n这是您的真心话吗？';
+    }
+
+    // Set question
+    qEl.style.opacity='0';
+    setTimeout(function(){
+      if(q.gl){
+        var flat=q.t.replace(/\n/g,' ');
+        qEl.innerHTML='<span class="gli" data-t="'+flat.replace(/"/g,'&quot;')+'">'+q.t.replace(/\n/g,'<br>')+'</span>';
+      }else{
+        qEl.innerHTML=q.t.replace(/\n/g,'<br>');
+      }
+      qEl.style.opacity='1';
+    },corr>=4?600:300);
+
+    // Show options
+    var optDel=corr>=4?1200:(corr>=2?800:500);
+    setTimeout(function(){
+      if(q.o)showOpts(q);
+      busy=false;
+    },optDel);
+  }
+
+  function showOpts(q){
+    oEl.innerHTML='';
+    q.o.forEach(function(txt,i){
+      var btn=document.createElement('button');btn.className='opt';btn.textContent=txt;
+      if(corr>=8&&q.o.length===1)btn.classList.add('opt-pulse');
+      btn.addEventListener('click',function(){if(!busy)pickOpt(q,i,btn);});
+      btn.style.opacity='0';btn.style.transform='translateY(8px)';
+      btn.style.transition='opacity 0.35s,transform 0.35s,background 0.2s,border-color 0.2s,box-shadow 0.3s';
+      oEl.appendChild(btn);
+      setTimeout(function(){btn.style.opacity='1';btn.style.transform='translateY(0)';},i*100+50);
+    });
+  }
+
+  function showAgree(){
+    // Full-screen flood
+    var flood=document.createElement('div');flood.id='agree-flood';
+    var ftxt='';for(var i=0;i<500;i++)ftxt+='别走';
+    flood.innerHTML='<div class="flood-text">'+ftxt+'</div>'+
+      '<div class="agree-center"><div class="agree-title">请阅读并同意以下用户协议：</div>'+
+      '<button class="agree-btn">我同意</button></div>';
+    document.body.appendChild(flood);
+    flood.querySelector('.agree-btn').addEventListener('click',function(){
+      flood.style.transition='opacity 0.8s';flood.style.opacity='0';
+      setTimeout(function(){flood.remove();showQ(cur+1);},900);
+    });
+    busy=false;
+  }
+
+  async function pickOpt(q,i,btn){
+    busy=true;
+    btn.classList.add('picked');
+    oEl.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+    ans.push(q.o[i]);
+    if(q.k)saved[q.k]=q.o[i];
+
+    // After-select effects
+    if(q.fx==='fl')setTimeout(flicker,300);
+    if(q.fx==='sk')setTimeout(function(){shake(false);},200);
+    if(q.fx==='skh')setTimeout(function(){shake(true);},200);
+    if(q.fx==='dk'){/* theme change handles it */}
+    if(q.fx==='bg')setTimeout(startBg,500);
+
+    // Reaction
+    var rtxt=q.rx?q.rx[i]:q.r;
+    if(rtxt){
+      await wait(600);
+      rEl.textContent=rtxt;rEl.classList.add('show');
+      await wait(1200);
+    }else{
+      await wait(q.del||800);
+    }
+    showQ(cur+1);
+  }
+
+  function showEnd(){
+    game.hidden=true;
+    endS.hidden=false;
+    endS.innerHTML='<div class="end-a">感谢您的参与。</div><div class="end-b">下次见。</div>';
+    setTimeout(function(){endS.querySelector('.end-a').style.opacity='1';},1800);
+    setTimeout(function(){endS.querySelector('.end-b').style.opacity='1';},5000);
+  }
+
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+  // ---- Splash ----
+  function initSplash(){
+    var p=0,t1=73;
+    var fast=setInterval(function(){
+      p+=Math.random()*8+2;
+      if(p>=t1){p=t1;clearInterval(fast);lf.style.width=p+'%';
+        setTimeout(function(){
+          lt.textContent='正在读取您的……';
+          setTimeout(function(){lt.textContent='正在加载问卷数据...';},100);
+        },800);
+        setTimeout(function(){
+          var slow=setInterval(function(){
+            p+=Math.random()*3;
+            if(p>=100){p=100;clearInterval(slow);lf.style.width='100%';
+              lt.textContent='加载完成';startBtn.disabled=false;}
+            else lf.style.width=p+'%';
+          },200);
+        },1200);
+      }else lf.style.width=p+'%';
+    },100);
+  }
+
+  startBtn.addEventListener('click',function(){
+    if(startBtn.disabled)return;
+    splash.hidden=true;game.hidden=false;showQ(0);
+  });
+
+  // ---- Hot reload ----
+  function snap(){return{cur:cur,ans:ans,saved:Object.assign({},saved),corr:corr};}
+  function boot(d){
+    if(d&&d.cur>0){
+      ans=d.ans||[];Object.assign(saved,d.saved||{});corr=d.corr||0;
+      splash.hidden=true;game.hidden=false;setTh(corr);
+      if(corr>=5)startWh();if(corr>=4)startBg();
+      showQ(d.cur);
+    }else{initSplash();}
+  }
+  if(window.claude&&window.claude.hot){
+    window.claude.hot.snapshot(snap);
+    if(window.claude.hot.ready)window.claude.hot.ready(boot);
+    else boot(window.claude.hot.data||{});
+  }else boot({});
+})();
+</script>
